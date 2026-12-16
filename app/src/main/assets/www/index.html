@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f2937">
+<meta name="theme-color" content="#eef1f6">
 <title>Yard</title>
 <!-- Neutral tab icon: the sign-in experience shows no company branding (the logo appears only after sign-in). -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23374151'/%3E%3Crect x='6' y='10' width='20' height='13' rx='3' fill='none' stroke='%23e5e7eb' stroke-width='2.5'/%3E%3Cpath d='M11 10v13M16 10v13M21 10v13' stroke='%23e5e7eb' stroke-width='1.5'/%3E%3C/svg%3E">
@@ -41,20 +41,7 @@
   --font-display: "Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif;
   --font-body: Roboto, "Segoe UI", system-ui, sans-serif;
   --font-mono: "Roboto Mono", Consolas, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand-red: #ec4560;
-    --bg: #10131b; --surface: #191d28; --slot: #242a38; --slot-hover: #2f3647;
-    --ink: #e7eaf2; --muted: #9aa2b5; --line: #2f3646;
-    --accent: #8ea7ff; --accent-soft: #1f2a4d; --on-accent: #0b1020;
-    --loaded: #78a3e6; --loaded-soft: #1f2d44; --clean: #62c98f; --clean-soft: #1b3426;
-    --dirty: #dda068; --dirty-soft: #3b2a1b; --on-status: #141715;
-    --gas-laden: #b48ae8; --gas-laden-soft: #2e2440; --gas-empty: #e3a6dc; --gas-empty-soft: #3a2639;
-    --bad: #f08a75; --bad-soft: #3d221c; --bar: #0c1433; --on-bar: #e7eaf2;
-    color-scheme: dark;
-  }
+  color-scheme: light;   /* always light, also when the device is set to dark mode */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -353,11 +340,10 @@ form.details { display: grid; gap: 8px; }
 .confirm .acc-actions button { flex: 1; padding: 12px; }
 
 /* ---------- RSA Talke look: navy panels and headers, red markers ---------- */
-@media (prefers-color-scheme: dark) { :root { --brand-navy: #23379a; } }
 /* Sign-in, setup and waiting screens are deliberately unbranded (no logo, company colours or tagline):
-   company branding shows only inside the app, after sign-in. */
-.gate { background: linear-gradient(160deg, #374151 0%, #111827 100%); gap: 16px; }
-.gate .panel { border: 0; box-shadow: 0 24px 60px rgba(0,0,0,0.35); align-self: center; }
+   company branding shows only inside the app, after sign-in. Light, like the rest of the app. */
+.gate { background: linear-gradient(160deg, #f4f6fa 0%, #dde3ee 100%); gap: 16px; }
+.gate .panel { border: 1px solid var(--line); box-shadow: 0 18px 48px rgba(20,26,46,0.12); align-self: center; }
 .gate .brand span { color: var(--ink); }
 /* Microsoft sign-in button: the spinner shows while the browser goes to the sign-in page. */
 #sso-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
@@ -518,7 +504,7 @@ input.need:not(:placeholder-shown) { border-color: var(--line); box-shadow: none
     <div class="topbar-inner">
       <div class="brand"><img class="logo" src="img/rsa-talke-logo.png" alt="RSA Talke"><span>Yard</span></div>
       <span class="sync wait" id="sync-state">Connecting…</span>
-      <div class="me"><span id="me-name"></span><button type="button" id="acc-btn" hidden>Accounts<span class="badge" id="acc-badge" hidden></span></button><button type="button" id="logout-btn">Sign out</button></div>
+      <div class="me"><span id="me-name"></span><button type="button" id="acc-btn" hidden>Accounts<span class="badge" id="acc-badge" hidden></span></button><button type="button" id="audit-btn" hidden>Audit log</button><button type="button" id="logout-btn">Sign out</button></div>
     </div>
   </div>
 
@@ -676,16 +662,33 @@ input.need:not(:placeholder-shown) { border-color: var(--line); box-shadow: none
       </form>
       <p class="hint" id="minver-latest"></p>
       <p id="minver-msg" class="msg" hidden style="margin-top:10px"></p>
+    </section>
 
-      <h3 style="margin-top:18px">Audit log</h3>
-      <p class="hint">A record of every important action: sign-ins and sign-outs, tank changes and deletions, open/closed spaces and requests, account changes, password resets and exports. Entries can't be changed or deleted, not even by admins.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button type="button" id="audit-load">Show the latest 200</button>
-        <input id="audit-filter" type="search" placeholder="Filter: person, tank, action…" aria-label="Filter the audit log" hidden style="flex:1;min-width:180px">
-        <button type="button" id="audit-csv" hidden>Download CSV</button>
+    <!-- Audit log (admins): who did what, and when. -->
+    <section class="panel" aria-labelledby="audit-title" id="audit-panel" hidden>
+      <div class="reg-head">
+        <h2 id="audit-title">Audit log</h2>
+        <div class="reg-tools">
+          <button type="button" id="audit-load" class="primary">Show the log</button>
+          <button type="button" id="audit-csv" hidden>Download CSV</button>
+        </div>
       </div>
+      <p class="hint">Who did what, and when: sign-ins and sign-outs, tank check-ins, moves, status changes and deletions, open/closed spaces and requests, chat deletions, account changes and exports. Entries can't be changed or deleted, not even by admins.</p>
+      <div class="export-settings" id="audit-filters" hidden>
+        <div class="field"><label class="eyebrow" for="audit-person">Person</label>
+          <select id="audit-person"><option value="">Everyone</option></select></div>
+        <div class="field"><label class="eyebrow" for="audit-kind">Action</label>
+          <select id="audit-kind"><option value="">All actions</option></select></div>
+        <div class="field"><label class="eyebrow" for="audit-from">From</label><input id="audit-from" type="date"></div>
+        <div class="field"><label class="eyebrow" for="audit-to">To</label><input id="audit-to" type="date"></div>
+        <div class="field"><label class="eyebrow" for="audit-filter">Search</label>
+          <input id="audit-filter" type="search" placeholder="Tank, slot, detail…" aria-label="Search the audit log"></div>
+      </div>
+      <div class="chips" id="audit-people" style="margin-top:12px" aria-label="Actions per person"></div>
+      <p class="eyebrow" id="audit-count" style="margin:12px 0 0"></p>
       <p id="audit-msg" class="msg" hidden style="margin-top:10px"></p>
       <div class="table-scroll" style="margin-top:10px"><table id="audit-table"></table></div>
+      <p class="hint" id="audit-more-wrap" hidden style="margin:10px 0 0"><button type="button" id="audit-more">Load older entries</button></p>
     </section>
 
     <footer class="site-foot">
@@ -764,9 +767,12 @@ input.need:not(:placeholder-shown) { border-color: var(--line); box-shadow: none
 
 <script src="firebase-config.js"></script>
 <script src="version.js"></script>
-<script src="lib/firebase-app-compat.js"></script>
-<script src="lib/firebase-auth-compat.js"></script>
-<script src="lib/firebase-firestore-compat.js"></script>
+<script>
+// YARD_DB (set by the yard server, or in firebase-config.js for the phone app): the data is in the company's own
+// PostgreSQL database and yard-db.js talks to the yard server instead. Firebase is then never loaded or contacted.
+if (window.YARD_DB) document.write('<script src="yard-db.js"><\/script>');
+else document.write('<script src="lib/firebase-app-compat.js"><\/script><script src="lib/firebase-auth-compat.js"><\/script><script src="lib/firebase-firestore-compat.js"><\/script>');
+</script>
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/tesseract/tesseract.min.js"></script>
 <script>
@@ -2699,44 +2705,108 @@ function setAdmin(on) {
     }, () => { resetReqs = []; renderAccounts(); });   // rules not published yet: no requests to show
   }
   if (!on && usersUnsub) { usersUnsub(); usersUnsub = null; }
+  // Not an admin (signed out, or another person on this device): nothing of the account list stays in the page.
+  if (!on) { accounts = []; ownerEmail = ""; $("acc-table").innerHTML = ""; }
   if (!on && rrUnsub) { rrUnsub(); rrUnsub = null; resetReqs = []; }
+  $("audit-btn").hidden = !on;
+  $("audit-panel").hidden = !on;
   if (!on && auditRows.length) {
-    auditRows = []; $("audit-table").innerHTML = ""; $("audit-load").textContent = "Show the latest 200";
-    $("audit-filter").value = ""; $("audit-filter").hidden = $("audit-csv").hidden = true;
+    auditRows = []; auditLimit = AUDIT_PAGE; $("audit-table").innerHTML = ""; $("audit-load").textContent = "Show the log";
+    ["audit-filter", "audit-from", "audit-to", "audit-person", "audit-kind"].forEach(id => { $(id).value = ""; });
+    $("audit-filters").hidden = $("audit-csv").hidden = $("audit-more-wrap").hidden = true;
+    $("audit-people").innerHTML = ""; $("audit-count").textContent = "";
   }
 }
-// Audit log view (admins): loads on demand, so it costs reads only when someone looks.
-let auditRows = [];
+// ---------- Audit log view (admins): who did what, and when ----------
+// Loads on demand (newest first), so it costs reads only when someone looks. Filters work on what is loaded.
+const AUDIT_PAGE = 1000, AUDIT_MAX = 5000;
+let auditRows = [], auditLimit = AUDIT_PAGE;
+const AUDIT_KINDS = [
+  ["signin", "Sign-ins and sign-outs", a => /^Signed (in|out)$/.test(a)],
+  ["tank", "Tanks", a => /^Tank/.test(a)],
+  ["space", "Slots and spaces", a => /^(Slot|Space)/.test(a)],
+  ["account", "Accounts and settings", a => /^(Account|Password|Set up as first admin|Oldest app version)/.test(a)],
+  ["export", "Exports and downloads", a => /(exported|downloaded)$/.test(a)],
+  ["chat", "Chat", a => /^Chat/.test(a)],
+];
+const auditKind = a => (AUDIT_KINDS.find(k => k[2](String(a || ""))) || ["other"])[0];
+const personName = email => { const a = accounts.find(x => x.email === email); return (a && a.name) || person(email); };
+function auditFiltered(ignorePerson) {
+  const q = $("audit-filter").value.trim().toLowerCase(), who = ignorePerson ? "" : $("audit-person").value, kind = $("audit-kind").value;
+  const from = $("audit-from").value ? new Date($("audit-from").value + "T00:00:00").getTime() : -Infinity;
+  const to = $("audit-to").value ? new Date($("audit-to").value + "T23:59:59.999").getTime() : Infinity;
+  return auditRows.filter(r => {
+    if (who && r.by !== who) return false;
+    if (kind && auditKind(r.action) !== kind) return false;
+    const t = new Date(r.at).getTime();
+    if (t < from || t > to) return false;
+    return !q || [r.by, personName(r.by), r.action, r.target, r.detail].join(" ").toLowerCase().includes(q);
+  });
+}
+function renderAuditFilters() {
+  // People: everyone in the loaded entries, plus everyone with an account.
+  const people = [...new Set([...auditRows.map(r => r.by), ...accounts.map(a => a.email)].filter(Boolean))]
+    .sort((a, b) => personName(a).localeCompare(personName(b)));
+  const sel = $("audit-person"), cur = sel.value;
+  sel.innerHTML = `<option value="">Everyone</option>` + people.map(e => `<option value="${esc(e)}">${esc(personName(e))} (${esc(e)})</option>`).join("");
+  sel.value = people.includes(cur) ? cur : "";
+  const ksel = $("audit-kind"), kcur = ksel.value;
+  const present = new Set(auditRows.map(r => auditKind(r.action)));
+  ksel.innerHTML = `<option value="">All actions</option>` + AUDIT_KINDS.filter(k => present.has(k[0])).map(k => `<option value="${k[0]}">${esc(k[1])}</option>`).join("")
+    + (present.has("other") ? `<option value="other">Other</option>` : "");
+  ksel.value = [...ksel.options].some(o => o.value === kcur) ? kcur : "";
+}
 function renderAudit() {
-  const q = $("audit-filter").value.trim().toLowerCase();
-  const rows = q ? auditRows.filter(r => [r.by, r.action, r.target, r.detail].join(" ").toLowerCase().includes(q)) : auditRows;
+  const rows = auditFiltered(false);
+  // Actions per person (with the other filters applied); tap one to see only that person.
+  const counts = new Map();
+  auditFiltered(true).forEach(r => counts.set(r.by, (counts.get(r.by) || 0) + 1));
+  const who = $("audit-person").value;
+  $("audit-people").innerHTML = [...counts].sort((a, b) => b[1] - a[1]).map(([e, n]) =>
+    `<button type="button" class="chip" data-audit-person="${esc(e)}" aria-pressed="${who === e}" title="${esc(e)}">${esc(personName(e))} · ${n}</button>`).join("");
+  const span = auditRows.length ? ` · loaded ${auditRows.length.toLocaleString()} newest, back to ${fullDate(auditRows[auditRows.length - 1].at)}` : "";
+  $("audit-count").textContent = auditRows.length ? `${rows.length.toLocaleString()} shown${span}` : "";
   $("audit-table").innerHTML = rows.length
     ? `<thead><tr><th>When</th><th>Who</th><th>Action</th><th>On</th><th>Details</th></tr></thead><tbody>${rows.map(r =>
-      `<tr><td>${esc(fullDate(r.at))}</td><td>${esc(r.by)}</td><td>${esc(r.action)}</td><td class="mono">${esc(r.target)}</td><td>${esc(r.detail)}</td></tr>`).join("")}</tbody>`
-    : `<tbody><tr><td class="hint">${auditRows.length ? "Nothing matches the filter." : "No entries yet."}</td></tr></tbody>`;
+      `<tr><td style="white-space:nowrap">${esc(fullDate(r.at))}</td><td><b>${esc(personName(r.by))}</b><br><span class="hint">${esc(r.by)}</span></td><td>${esc(r.action)}</td><td class="mono">${esc(r.target)}</td><td>${esc(r.detail)}</td></tr>`).join("")}</tbody>`
+    : `<tbody><tr><td class="hint">${auditRows.length ? "Nothing matches the filters." : "No entries yet."}</td></tr></tbody>`;
 }
-$("audit-load").addEventListener("click", async () => {
+async function loadAudit() {
   const b = $("audit-load");
-  b.disabled = true; setMsg($("audit-msg"), "");
+  b.disabled = $("audit-more").disabled = true; setMsg($("audit-msg"), "");
   try {
-    const snap = await fdb.collection("auditLog").orderBy("at", "desc").limit(200).get();
+    const snap = await fdb.collection("auditLog").orderBy("at", "desc").limit(auditLimit).get();
     auditRows = snap.docs.map(d => d.data());
-    $("audit-filter").hidden = $("audit-csv").hidden = false;
+    $("audit-filters").hidden = $("audit-csv").hidden = false;
+    $("audit-more-wrap").hidden = auditRows.length < auditLimit || auditLimit >= AUDIT_MAX;
     b.textContent = "Refresh";
-    renderAudit();
+    renderAuditFilters(); renderAudit();
   } catch (err) {
     setMsg($("audit-msg"), err && err.code === "permission-denied"
-      ? "The audit log can't be read yet. Publish the latest database rules in Firebase." : "Couldn't load the audit log. Check your connection and try again.", "bad");
-  } finally { b.disabled = false; }
+      ? "Your account can't read the audit log. Only admins can." : "Couldn't load the audit log. Check your connection and try again.", "bad");
+  } finally { b.disabled = $("audit-more").disabled = false; }
+}
+$("audit-load").addEventListener("click", loadAudit);
+$("audit-more").addEventListener("click", () => { auditLimit = Math.min(auditLimit + AUDIT_PAGE * 4, AUDIT_MAX); loadAudit(); });
+$("audit-btn").addEventListener("click", () => {
+  $("audit-panel").scrollIntoView({ behavior: "smooth" });
+  if (!auditRows.length) loadAudit();
 });
-$("audit-filter").addEventListener("input", renderAudit);
+["audit-filter", "audit-from", "audit-to", "audit-person", "audit-kind"].forEach(id => $(id).addEventListener(id === "audit-filter" ? "input" : "change", renderAudit));
+$("audit-people").addEventListener("click", e => {
+  const c = e.target.closest("[data-audit-person]");
+  if (!c) return;
+  $("audit-person").value = $("audit-person").value === c.dataset.auditPerson ? "" : c.dataset.auditPerson;
+  renderAudit();
+});
 $("audit-csv").addEventListener("click", () => {
-  // Cells starting with = + - @ get a ' so Excel shows them as text, never as formulas.
+  // The rows the filters show. Cells starting with = + - @ get a ' so Excel shows them as text, never as formulas.
+  const rows = auditFiltered(false);
   const cell = v => { let s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-  const lines = [["When (UTC)", "Who", "Action", "On", "Details"].map(cell).join(","),
-    ...auditRows.map(r => [r.at, r.by, r.action, r.target, r.detail].map(cell).join(","))];
+  const lines = [["When (UTC)", "Who", "Email", "Action", "On", "Details"].map(cell).join(","),
+    ...rows.map(r => [r.at, personName(r.by), r.by, r.action, r.target, r.detail].map(cell).join(","))];
   saveFile(`RSAT-Yard-audit-log-${new Date().toISOString().slice(0, 10)}.csv`, new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }), "text/csv");
-  audit("Audit log downloaded", "", `${auditRows.length} entries`);
+  audit("Audit log downloaded", "", `${rows.length} entries`);
 });
 // Password reset requests waiting for an admin (collection "resetRequests", id = email).
 let resetReqs = [], rrUnsub = null;
@@ -2841,7 +2911,7 @@ const SSO_ERRORS = {
   server_error: "The sign-in service isn't available right now. Try again in a few minutes.",
 };
 
-if (!cfg.apiKey || cfg.apiKey.indexOf("PASTE") === 0 || !window.firebase) {
+if ((!window.YARD_DB && (!cfg.apiKey || cfg.apiKey.indexOf("PASTE") === 0)) || !window.firebase) {
   show("setup-screen");
 } else if (ssoOrigin && !window.AndroidBridge && location.origin !== ssoOrigin) {
   // The office website moved to the company sign-in address (for example the old github.io address).

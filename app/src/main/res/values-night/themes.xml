@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#0c1433</item>
-        <item name="android:navigationBarColor">#10131b</item>
+    <!-- The app is always light (also in the phone's dark mode), like the website. Same as values/themes.xml. -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#13237a</item>
+        <item name="android:navigationBarColor">#eef1f6</item>
         <item name="android:windowBackground">@color/bg</item>
     </style>
-    <color name="bg">#10131b</color>
+    <color name="bg">#eef1f6</color>
 </resources>
